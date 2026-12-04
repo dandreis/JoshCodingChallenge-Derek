@@ -1,20 +1,80 @@
-// LightMonitor.cpp : This file contains the 'main' function. Program execution begins and ends there.
+// LightMonitor.cpp - prints the state of every light on a lights hub, then
+// prints each change (on/off, brightness, added, removed) until stopped.
 //
-
+// Light events go to stdout; connection problems go to stderr.
+#include <algorithm>
+#include <chrono>
 #include <iostream>
+#include <string>
+#include <thread>
 
-int main()
-{
-    std::cout << "Hello World!\n";
+#include "hub_client.h"
+#include "light.h"
+
+namespace {
+
+const char* const kHost = "localhost";
+const int kPort = 8080;
+const std::chrono::seconds kPollInterval(1);
+const int kStartupAttempts = 5;  // waits 1, 2, 4, 8 s between them
+
+std::string hubAddress() {
+    return std::string("http://") + kHost + ":" + std::to_string(kPort);
 }
 
-// Run program: Ctrl + F5 or Debug > Start Without Debugging menu
-// Debug program: F5 or Debug > Start Debugging menu
+// Fetches the first snapshot, retrying with doubling waits so the monitor
+// can be started a little before the hub.
+bool fetchInitialState(LightMap& lights) {
+    std::chrono::seconds wait(1);
+    for (int attempt = 1; attempt <= kStartupAttempts; ++attempt) {
+        std::string error;
+        if (fetchSnapshot(kHost, kPort, lights, error)) {
+            return true;
+        }
+        std::cerr << "Attempt " << attempt << " of " << kStartupAttempts << ": " << error << std::endl;
+        if (attempt < kStartupAttempts) {
+            std::this_thread::sleep_for(wait);
+            wait *= 2;
+        }
+    }
+    return false;
+}
 
-// Tips for Getting Started: 
-//   1. Use the Solution Explorer window to add/manage files
-//   2. Use the Team Explorer window to connect to source control
-//   3. Use the Output window to see build output and other messages
-//   4. Use the Error List window to view errors
-//   5. Go to Project > Add New Item to create new code files, or Project > Add Existing Item to add existing code files to the project
-//   6. In the future, to open this project again, go to File > Open > Project and select the .sln file
+}  // namespace
+
+int main() {
+    LightMap lights;
+    if (!fetchInitialState(lights)) {
+        std::cerr << "Could not reach the lights hub at " << hubAddress() << ". Is the simulator running?" << std::endl;
+        return 1;
+    }
+    std::cout << formatAll(lights) << std::endl;
+
+    bool failing = false;
+    auto nextPoll = std::chrono::steady_clock::now() + kPollInterval;
+    while (true) {
+        std::this_thread::sleep_until(nextPoll);
+        // Schedule from the previous tick so the interval doesn't drift, but
+        // never queue up missed ticks after a slow poll.
+        nextPoll = std::max(nextPoll + kPollInterval, std::chrono::steady_clock::now());
+
+        LightMap current;
+        std::string error;
+        if (!fetchSnapshot(kHost, kPort, current, error)) {
+            if (!failing) {
+                std::cerr << "Polling failed, keeping last known state: " << error << std::endl;
+                failing = true;
+            }
+            continue;
+        }
+        if (failing) {
+            std::cerr << "Polling recovered" << std::endl;
+            failing = false;
+        }
+
+        for (const std::string& line : diff(lights, current)) {
+            std::cout << line << std::endl;
+        }
+        lights.swap(current);
+    }
+}

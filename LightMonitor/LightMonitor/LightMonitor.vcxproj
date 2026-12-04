@@ -132,9 +132,11 @@
   </ItemDefinitionGroup>
   <ItemGroup>
     <ClCompile Include="LightMonitor.cpp" />
+    <ClCompile Include="hub_client.cpp" />
     <ClCompile Include="light.cpp" />
   </ItemGroup>
   <ItemGroup>
+    <ClInclude Include="hub_client.h" />
     <ClInclude Include="light.h" />
   </ItemGroup>
   <Import Project="$(VCTargetsPath)\Microsoft.Cpp.targets" />
