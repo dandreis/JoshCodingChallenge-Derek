@@ -3,6 +3,7 @@
 #
 #   make          build build/LightMonitor
 #   make test     build and run the unit tests
+#   make scenario build, then run tests/scenario.sh against ../LightSimulator
 #   make clean    remove build/
 
 CXXFLAGS ?= -std=c++14 -Wall -Wextra -pedantic -O2
@@ -15,7 +16,7 @@ CORE        := $(SRC)/light.cpp $(SRC)/light.h
 APP_SOURCES := $(SRC)/LightMonitor.cpp $(SRC)/light.cpp $(SRC)/hub_client.cpp
 TEST_SOURCES := tests/light_tests.cpp $(SRC)/light.cpp
 
-.PHONY: all test clean
+.PHONY: all test scenario clean
 
 all: $(BUILD)/LightMonitor
 
@@ -27,6 +28,9 @@ $(BUILD)/light_tests: $(TEST_SOURCES) $(CORE) | $(BUILD)
 
 test: $(BUILD)/light_tests
 	./$(BUILD)/light_tests
+
+scenario: $(BUILD)/LightMonitor
+	bash tests/scenario.sh $(BUILD)/LightMonitor ../LightSimulator
 
 $(BUILD):
 	mkdir -p $@

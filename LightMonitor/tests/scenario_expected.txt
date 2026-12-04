@@ -1,0 +1,36 @@
+[
+    {
+        "name": "Red Lamp",
+        "id": "1",
+        "room": "Living Room",
+        "on": true,
+        "brightness": 45
+    },
+    {
+        "name": "Green Lamp",
+        "id": "2",
+        "room": "Office",
+        "on": false,
+        "brightness": 100
+    }
+]
+{
+    "id": "1",
+    "on": false
+}
+{
+    "id": "2",
+    "on": true
+}
+{
+    "id": "2",
+    "brightness": 75
+}
+{
+    "name": "Blue Lamp",
+    "id": "3",
+    "room": "Living Room",
+    "on": true,
+    "brightness": 57
+}
+Blue Lamp (3) has been removed

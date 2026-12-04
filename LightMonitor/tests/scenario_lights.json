@@ -1,0 +1,16 @@
+{
+    "1": {
+        "id": "1",
+        "name": "Red Lamp",
+        "room": "Living Room",
+        "on": true,
+        "brightness": 115
+    },
+    "2": {
+        "id": "2",
+        "name": "Green Lamp",
+        "room": "Office",
+        "on": false,
+        "brightness": 255
+    }
+}
