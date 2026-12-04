@@ -1,0 +1,25 @@
+# Private interview-prep log (see DECISIONS.md)
+DECISIONS.md
+
+# Visual Studio build outputs and per-user state
+x64/
+Debug/
+Release/
+.vs/
+*.user
+*.obj
+*.ilk
+*.pdb
+*.idb
+*.tlog
+*.recipe
+
+# Makefile build outputs (Linux/macOS)
+build/
+
+# Provided challenge materials (simulator, its source, API docs): kept on disk, not part of the submission
+LightSimulator/
+src/
+dist/
+index.html
+swagger-ui.version
